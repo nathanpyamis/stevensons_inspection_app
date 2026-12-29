@@ -36,11 +36,19 @@ if not SECRET_KEY:
 # SECURITY WARNING: don't run with debug turned on in production!
 
 ALLOWED_HOSTS = [h.strip() for h in os.environ.get("ALLOWED_HOSTS", "").split(",") if h.strip()]
-if os.environ.get("RENDER_EXTERNAL_HOSTNAME"):  # e.g. ss-inspect.onrender.com, set by Render
+ALLOWED_HOSTS += ["209.38.83.128", "localhost", "127.0.0.1"]
+if os.environ.get("RENDER_EXTERNAL_HOSTNAME"):  # e.g. onrender.com, set by Render
     ALLOWED_HOSTS.append(os.environ["RENDER_EXTERNAL_HOSTNAME"])
 if DEBUG:
-    ALLOWED_HOSTS += ["localhost", "127.0.0.1", "[::1]"]
-CSRF_TRUSTED_ORIGINS = [f"https://{h}" for h in ALLOWED_HOSTS if h not in ("localhost", "127.0.0.1", "[::1]")]
+    ALLOWED_HOSTS += ["[::1]"]
+
+CSRF_TRUSTED_ORIGINS = [
+    f"{scheme}://{h}"
+    for h in ALLOWED_HOSTS
+    if h not in ("localhost", "127.0.0.1", "[::1]")
+    for scheme in ("http", "https")
+]
+
 
 
 # Application definition
