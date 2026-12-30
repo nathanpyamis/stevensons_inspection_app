@@ -385,22 +385,11 @@
       NA: "background:#71717a;border-color:#71717a;color:#fff",
     };
 
-    // Placeholder number until the server issues sequential numbers.
-    function newReportNo() {
-      return "SRV-" + new Date().getFullYear() + "-" + crypto.randomUUID().slice(0, 6).toUpperCase();
-    }
-
-    function blankUnit(n) {
-      const u = { unit_number: n, application: "marine" };
-      UNIT_FIELDS.forEach((f) => { u[f.key] = f.type === "number" ? null : ""; });
-      return u;
-    }
-
-    function makeId() {
-  if (typeof crypto !== "undefined" && crypto.randomUUID) {
+function makeId() {
+  if (typeof crypto !== "undefined" && typeof crypto.randomUUID === "function") {
     return crypto.randomUUID();
   }
-  if (typeof crypto !== "undefined" && crypto.getRandomValues) {
+  if (typeof crypto !== "undefined" && typeof crypto.getRandomValues === "function") {
     return "10000000-1000-4000-8000-100000000000".replace(/[018]/g, (c) =>
       (+c ^ (crypto.getRandomValues(new Uint8Array(1))[0] & (15 >> (+c / 4)))).toString(16)
     );
@@ -409,6 +398,60 @@
     const r = (Math.random() * 16) | 0;
     return (c === "x" ? r : (r & 0x3) | 0x8).toString(16);
   });
+}
+
+// Placeholder number until the server issues sequential numbers.
+function newReportNo() {
+  return "SRV-" + new Date().getFullYear() + "-" + makeId().slice(0, 6).toUpperCase();
+}
+
+function blankUnit(n) {
+  const u = { unit_number: n, application: "marine" };
+  UNIT_FIELDS.forEach((f) => { u[f.key] = f.type === "number" ? null : ""; });
+  return u;
+}
+
+function blankForm() {
+  const checklist_items = [];
+  CHECK_SECTIONS.forEach((sec) => {
+    sec.items.forEach((name, idx) => {
+      checklist_items.push({
+        section: sec.id,
+        item_code: `${sec.id[0]}.${idx + 1}`,
+        item_name: name,
+        rating: "",
+        findings: "",
+      });
+    });
+  });
+  return {
+    id: makeId(),
+    report_no: newReportNo(),
+    inspection_date: new Date().toISOString().slice(0, 10),
+    vessel_or_site: "",
+    location_port: "",
+    job_type: "inspection",
+    customer_name: "",
+    company: "",
+    contact_person: "",
+    phone_email: "",
+    address: "",
+    units: [blankUnit(1), blankUnit(2)],
+    checklist_items,
+    readings: READING_PARAMS.map((parameter) => ({
+      parameter,
+      at_idle: "",
+      at_rated_load: "",
+      spec_status: "",
+    })),
+    fault_codes: [],
+    parts_used: [],
+    mechanic_notes: "",
+    photos: [],
+    client_signature: "",
+    mechanic_signature: "",
+    client_signed_name: "",
+  };
 }
 
     // Unit 2 counts as used once any text field in it is filled in.
