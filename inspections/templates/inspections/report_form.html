@@ -396,29 +396,20 @@
       return u;
     }
 
-    function blankForm() {
-      return {
-        id: crypto.randomUUID(),
-        report_no: newReportNo(),
-        inspection_date: new Date().toISOString().split("T")[0],
-        vessel_or_site: "", location_port: "", job_type: "inspection",
-        customer_name: "", company: "", contact_person: "", phone_email: "", address: "",
-        units: [blankUnit(1), blankUnit(2)],
-        checklist_items: CHECK_SECTIONS.flatMap((s) => s.items.map((name, i) => ({
-          section: s.id, item_code: `${s.id[0]}.${i + 1}`, item_name: name, rating: "NA", findings: "",
-        }))),
-        readings: READING_PARAMS.map((p) => ({ parameter: p, at_idle: "", at_rated_load: "", spec_status: "" })),
-        fault_codes: [],
-        service_interval: "",
-        tasks_completed: [],
-        parts_used: [],
-        mechanic_notes: "",
-        photos: [],
-        client_signature: null,
-        client_signed_name: "",
-        mechanic_signature: null,
-      };
-    }
+    function makeId() {
+  if (typeof crypto !== "undefined" && crypto.randomUUID) {
+    return crypto.randomUUID();
+  }
+  if (typeof crypto !== "undefined" && crypto.getRandomValues) {
+    return "10000000-1000-4000-8000-100000000000".replace(/[018]/g, (c) =>
+      (+c ^ (crypto.getRandomValues(new Uint8Array(1))[0] & (15 >> (+c / 4)))).toString(16)
+    );
+  }
+  return "xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g, (c) => {
+    const r = (Math.random() * 16) | 0;
+    return (c === "x" ? r : (r & 0x3) | 0x8).toString(16);
+  });
+}
 
     // Unit 2 counts as used once any text field in it is filled in.
     function unitUsed(u) {
